@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "reminder",
+    "name": "Train Reminder",
     "slug": "reminder",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,20 +10,30 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#059669"
     },
     "ios": {
       "supportsTablet": true
     },
     "android": {
+      "package": "com.trainreminder.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#059669"
       },
       "edgeToEdgeEnabled": true
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "@react-native-community/datetimepicker",
+      "expo-notifications"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "01bff2fd-1df9-4821-b24e-905c3f8a7d62"
+      }
     }
   }
 }
