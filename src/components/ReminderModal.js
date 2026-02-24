@@ -27,6 +27,7 @@ export default function ReminderModal({ visible, onClose, onSave, editingReminde
     const [date, setDate] = useState(new Date());
     const [note, setNote] = useState('');
     const [showDatePicker, setShowDatePicker] = useState(false);
+    const [showNoteError, setShowNoteError] = useState(false);
 
     const isEditing = !!editingReminder;
 
@@ -40,6 +41,7 @@ export default function ReminderModal({ visible, onClose, onSave, editingReminde
             defaultDate.setDate(defaultDate.getDate() + BOOKING_WINDOW_DAYS + 1);
             setDate(defaultDate);
             setNote('');
+            setShowNoteError(false);
         }
     }, [editingReminder, visible]);
 
@@ -51,7 +53,11 @@ export default function ReminderModal({ visible, onClose, onSave, editingReminde
     };
 
     const handleSave = () => {
-        if (note.trim().length === 0) return;
+        if (note.trim().length === 0) {
+            setShowNoteError(true);
+            return;
+        }
+        setShowNoteError(false);
         onSave({
             id: editingReminder ? editingReminder.id : Date.now().toString(),
             date: date.toISOString(),
@@ -143,17 +149,30 @@ export default function ReminderModal({ visible, onClose, onSave, editingReminde
                             </View>
 
                             {/* Note Input */}
-                            <Text style={styles.label}>Reminder Note</Text>
+                            <Text style={styles.label}>
+                                Reminder Note <Text style={styles.requiredStar}>*</Text>
+                            </Text>
                             <TextInput
-                                style={styles.textArea}
+                                style={[
+                                    styles.textArea,
+                                    showNoteError && note.trim().length === 0 && styles.textAreaError,
+                                ]}
                                 placeholder="e.g. Book Rajdhani Express, PNR: 1234567890, Coach B3..."
                                 placeholderTextColor={COLORS.textMuted}
                                 multiline
                                 numberOfLines={4}
                                 textAlignVertical="top"
                                 value={note}
-                                onChangeText={setNote}
+                                onChangeText={(text) => {
+                                    setNote(text);
+                                    if (text.trim().length > 0) setShowNoteError(false);
+                                }}
                             />
+                            {showNoteError && note.trim().length === 0 && (
+                                <Text style={styles.errorText}>
+                                    Please enter a reminder note
+                                </Text>
+                            )}
 
                             {/* Buttons */}
                             <View style={styles.buttonRow}>
@@ -165,13 +184,9 @@ export default function ReminderModal({ visible, onClose, onSave, editingReminde
                                     <Text style={styles.cancelBtnText}>Cancel</Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
-                                    style={[
-                                        styles.saveBtn,
-                                        note.trim().length === 0 && styles.saveBtnDisabled,
-                                    ]}
+                                    style={styles.saveBtn}
                                     onPress={handleSave}
                                     activeOpacity={0.7}
-                                    disabled={note.trim().length === 0}
                                 >
                                     <Ionicons name="checkmark" size={20} color="#FFF" />
                                     <Text style={styles.saveBtnText}>
@@ -292,6 +307,21 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: COLORS.border,
         lineHeight: 22,
+    },
+    textAreaError: {
+        borderColor: '#EF4444',
+        borderWidth: 1.5,
+    },
+    requiredStar: {
+        color: '#EF4444',
+        fontSize: FONT_SIZES.sm,
+    },
+    errorText: {
+        color: '#EF4444',
+        fontSize: FONT_SIZES.xs,
+        fontWeight: FONT_WEIGHTS.medium,
+        marginTop: -SPACING.md,
+        marginBottom: SPACING.md,
     },
     buttonRow: {
         flexDirection: 'row',
